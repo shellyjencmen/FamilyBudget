@@ -2,5 +2,7 @@
   "name": "עוזר פיננסי משפחתי",
   "description": "דשבורד תקציבי חכם וניתוח נתונים פיננסיים אישיים ומשותפים לשלי ואבי",
   "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
 }

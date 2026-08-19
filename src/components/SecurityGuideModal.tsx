@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ShieldCheck, Lock, Key, Server, Globe, CheckCircle2, X, AlertTriangle, Eye, EyeOff } from 'lucide-react';
+import { ShieldCheck, Lock, Key, Server, Globe, CheckCircle2, X, AlertTriangle, Eye, EyeOff, Sparkles } from 'lucide-react';
 
 interface SecurityGuideModalProps {
   isOpen: boolean;
@@ -60,6 +60,31 @@ export const SecurityGuideModal: React.FC<SecurityGuideModalProps> = ({
             <p className="text-emerald-900 leading-relaxed">
               <strong>כן, בהחלט.</strong> נתונים פיננסיים (משכורות, פירוט כרטיסי אשראי, העברות בנקאיות והרגלי צריכה) הם מידע רגיש ביותר. כאשר מחצינים את הדשבורד כדי ששלי ואבי יוכלו להיכנס מכל מקום (מחשב, טלפון, חו"ל), חובה ליישם את עקרונות האבטחה הבאים:
             </p>
+          </div>
+
+          {/* Calculation Methodology & Rules */}
+          <div className="p-4 bg-blue-50/70 rounded-xl border border-blue-200">
+            <h4 className="font-bold text-sm text-blue-950 mb-2 flex items-center gap-1.5">
+              <Sparkles className="w-4 h-4 text-blue-600" />
+              עקרונות חישוב התזרים וההפרדה בדשבורד:
+            </h4>
+            <div className="space-y-2 text-[11px] text-blue-900 leading-relaxed">
+              <p>
+                <strong>1. הכנסות = כל מה שמסומן כזיכוי:</strong> משכורת שלי, משכורת אבי, קצבאות ביטוח לאומי, החזרי ביטוח/מס והפקדות.
+              </p>
+              <p>
+                <strong>2. סך כל ההוצאות = כל מה שמסומן כחיוב:</strong> סך כל התנועות היוצאות מהחשבונות וכרטיסי האשראי.
+              </p>
+              <p>
+                <strong>3. השקעות וחיסכון (מתוך ההוצאות):</strong> מתוך החיובים, תנועות המסווגות בקטגוריית "השקעות" (העברות לאקסלנס) מנוטרות ומוצגות בנפרד מעמודת המחיה השוטפת.
+              </p>
+              <p>
+                <strong>4. הוצאות שוטפות ומחיה:</strong> כל החיובים שאינם השקעות (סופרמרקט, משכנתא, דלק, ביטוחים, חינוך, מסעדות, פנאי וביגוד).
+              </p>
+              <p>
+                <strong>5. תזרים פנוי נטו:</strong> סך ההכנסות (זיכויים) פחות סך כל ההוצאות (חיובים) = העודף שנצבר בעו״ש.
+              </p>
+            </div>
           </div>
 
           {/* 4 Pillars of Financial Security */}

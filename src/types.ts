@@ -19,7 +19,7 @@ export interface Transaction {
 }
 
 export type FilterOwner = 'all' | 'shelly' | 'avi' | 'joint';
-export type FilterDirection = 'all' | 'expense' | 'income';
+export type FilterDirection = 'all' | 'expense' | 'income' | 'investment';
 export type FilterFixed = 'all' | 'fixed' | 'variable';
 
 export interface FilterState {
@@ -37,12 +37,18 @@ export interface FilterState {
 
 export interface MonthlySummary {
   month: string;
-  income: number;
-  expense: number;
-  net: number;
-  shellyExpense: number;
-  aviExpense: number;
-  jointExpense: number;
+  income: number; // כל הזיכויים
+  totalExpense: number; // סך כל החיובים (הוצאות שוטפות + השקעות)
+  livingExpense: number; // הוצאות שוטפות ומחיה (חיובים ללא השקעות)
+  investments: number; // השקעות (חיובים בקטגוריית השקעות)
+  net: number; // income - totalExpense (עודף נטו סופי)
+  netBeforeInvestments: number; // income - livingExpense (עודף לפני השקעות)
+  shellyLivingExpense: number;
+  aviLivingExpense: number;
+  jointLivingExpense: number;
+  shellyTotalExpense: number;
+  aviTotalExpense: number;
+  jointTotalExpense: number;
   fixedExpense: number;
   variableExpense: number;
   txCount: number;

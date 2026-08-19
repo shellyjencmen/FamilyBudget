@@ -59,7 +59,7 @@ export const TrendCharts: React.FC<TrendChartsProps> = ({
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            הכנסות מול הוצאות
+            הכנסות / הוצאות / השקעות
           </button>
           <button
             onClick={() => setChartType('breakdown')}
@@ -69,7 +69,7 @@ export const TrendCharts: React.FC<TrendChartsProps> = ({
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            חלוקה (שלי / אבי / עו״ש)
+            חלוקה לפי שיוך
           </button>
           <button
             onClick={() => setChartType('netArea')}
@@ -120,10 +120,19 @@ export const TrendCharts: React.FC<TrendChartsProps> = ({
               />
               <Legend
                 wrapperStyle={{ fontSize: '12px', paddingTop: '10px' }}
-                formatter={(val) => (val === 'income' ? 'הכנסות (₪)' : val === 'expense' ? 'הוצאות (₪)' : 'נטו')}
+                formatter={(val) =>
+                  val === 'income'
+                    ? 'הכנסות (כל הזיכויים)'
+                    : val === 'livingExpense'
+                    ? 'הוצאות שוטפות ומחיה'
+                    : val === 'investments'
+                    ? 'השקעות (אקסלנס)'
+                    : val
+                }
               />
-              <Bar dataKey="income" fill="#10b981" radius={[4, 4, 0, 0]} maxBarSize={32} name="income" />
-              <Bar dataKey="expense" fill="#f43f5e" radius={[4, 4, 0, 0]} maxBarSize={32} name="expense" />
+              <Bar dataKey="income" fill="#10b981" radius={[4, 4, 0, 0]} maxBarSize={24} name="income" />
+              <Bar dataKey="livingExpense" fill="#f43f5e" radius={[4, 4, 0, 0]} maxBarSize={24} name="livingExpense" />
+              <Bar dataKey="investments" fill="#a855f7" radius={[4, 4, 0, 0]} maxBarSize={24} name="investments" />
             </BarChart>
           </ResponsiveContainer>
         ) : chartType === 'breakdown' ? (
@@ -156,16 +165,21 @@ export const TrendCharts: React.FC<TrendChartsProps> = ({
               <Legend
                 wrapperStyle={{ fontSize: '12px', paddingTop: '10px' }}
                 formatter={(val) =>
-                  val === 'shellyExpense'
-                    ? 'הוצאות שלי'
-                    : val === 'aviExpense'
-                    ? 'הוצאות אבי'
-                    : 'עו״ש והעברות משותפות'
+                  val === 'shellyLivingExpense'
+                    ? 'הוצאות שוטפות שלי'
+                    : val === 'aviLivingExpense'
+                    ? 'הוצאות שוטפות אבי'
+                    : val === 'jointLivingExpense'
+                    ? 'הוצאות עו״ש (משכנתא/ביטוח)'
+                    : val === 'investments'
+                    ? 'השקעות (אקסלנס)'
+                    : val
                 }
               />
-              <Bar dataKey="shellyExpense" stackId="a" fill="#3b82f6" radius={[0, 0, 0, 0]} name="shellyExpense" />
-              <Bar dataKey="aviExpense" stackId="a" fill="#8b5cf6" radius={[0, 0, 0, 0]} name="aviExpense" />
-              <Bar dataKey="jointExpense" stackId="a" fill="#64748b" radius={[4, 4, 0, 0]} name="jointExpense" />
+              <Bar dataKey="shellyLivingExpense" stackId="a" fill="#3b82f6" radius={[0, 0, 0, 0]} name="shellyLivingExpense" />
+              <Bar dataKey="aviLivingExpense" stackId="a" fill="#8b5cf6" radius={[0, 0, 0, 0]} name="aviLivingExpense" />
+              <Bar dataKey="jointLivingExpense" stackId="a" fill="#64748b" radius={[0, 0, 0, 0]} name="jointLivingExpense" />
+              <Bar dataKey="investments" stackId="a" fill="#d946ef" radius={[4, 4, 0, 0]} name="investments" />
             </BarChart>
           </ResponsiveContainer>
         ) : (

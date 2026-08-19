@@ -9,6 +9,8 @@ interface CategoryBreakdownProps {
   isPrivacyMode: boolean;
   selectedCategory: string;
   onSelectCategory: (cat: string) => void;
+  categoryMode: 'all_debits' | 'living_only' | 'investments_only';
+  setCategoryMode: (mode: 'all_debits' | 'living_only' | 'investments_only') => void;
 }
 
 const COLORS = [
@@ -29,6 +31,8 @@ export const CategoryBreakdown: React.FC<CategoryBreakdownProps> = ({
   isPrivacyMode,
   selectedCategory,
   onSelectCategory,
+  categoryMode,
+  setCategoryMode,
 }) => {
   const [expandedCategory, setExpandedCategory] = useState<string | null>(null);
 
@@ -42,7 +46,7 @@ export const CategoryBreakdown: React.FC<CategoryBreakdownProps> = ({
 
   return (
     <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex flex-col">
-      <div className="flex items-center justify-between mb-4">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-4">
         <div>
           <h2 className="font-bold text-base text-slate-900 flex items-center gap-2">
             <PieIcon className="w-5 h-5 text-blue-600" />
@@ -52,16 +56,54 @@ export const CategoryBreakdown: React.FC<CategoryBreakdownProps> = ({
             התפלגות הוצאות, תתי קטגוריות וחלוקה בין שלי לאבי
           </p>
         </div>
-        {selectedCategory !== 'all' && (
+
+        {/* View Mode Tabs */}
+        <div className="flex items-center bg-slate-100 p-0.5 rounded-lg border border-slate-200 text-xs font-medium self-stretch sm:self-auto">
+          <button
+            onClick={() => setCategoryMode('living_only')}
+            className={`px-2.5 py-1 rounded-md transition-all ${
+              categoryMode === 'living_only'
+                ? 'bg-white shadow-2xs font-bold text-rose-700'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            הוצאות שוטפות
+          </button>
+          <button
+            onClick={() => setCategoryMode('all_debits')}
+            className={`px-2.5 py-1 rounded-md transition-all ${
+              categoryMode === 'all_debits'
+                ? 'bg-white shadow-2xs font-bold text-slate-900'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            כל החיובים
+          </button>
+          <button
+            onClick={() => setCategoryMode('investments_only')}
+            className={`px-2.5 py-1 rounded-md transition-all ${
+              categoryMode === 'investments_only'
+                ? 'bg-white shadow-2xs font-bold text-purple-700'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            השקעות בלבד
+          </button>
+        </div>
+      </div>
+
+      {selectedCategory !== 'all' && (
+        <div className="mb-3 flex items-center justify-between bg-blue-50 border border-blue-200 px-3 py-1.5 rounded-lg text-xs">
+          <span className="text-blue-900 font-semibold">מסונן כעת לפי: {selectedCategory}</span>
           <button
             onClick={() => onSelectCategory('all')}
-            className="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium px-2 py-1 rounded-md flex items-center gap-1 transition-colors"
+            className="text-blue-700 hover:text-blue-900 font-bold flex items-center gap-1"
           >
             <Filter className="w-3 h-3" />
-            איפוס סינון ({selectedCategory})
+            איפוס סינון
           </button>
-        )}
-      </div>
+        </div>
+      )}
 
       {/* Mini Donut + Top Category List */}
       <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">

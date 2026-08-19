@@ -31,6 +31,7 @@ const COMMON_CATEGORIES = [
   'בריאות',
   'חינוך',
   'דיור',
+  'השקעות',
   'ביטוח',
   'חשבונות ותשתיות',
   'פנאי ובידור',
@@ -38,6 +39,8 @@ const COMMON_CATEGORIES = [
   'עמלות ובנקאות',
   'העברות ומשיכות מזומן',
   'משכורת',
+  'החזרים',
+  'פנסיה/קצבה',
   'אחר',
   'לסיווג ידני',
 ];
@@ -214,9 +217,9 @@ export const TransactionsTable: React.FC<TransactionsTableProps> = ({
             </select>
           </div>
 
-          {/* Direction filter */}
+          {/* Direction / Stream filter */}
           <div>
-            <label className="text-[11px] font-semibold text-slate-500 block mb-0.5">כיוון פעולה</label>
+            <label className="text-[11px] font-semibold text-slate-500 block mb-0.5">סוג תזרים</label>
             <select
               value={filters.direction}
               onChange={(e) => {
@@ -225,9 +228,10 @@ export const TransactionsTable: React.FC<TransactionsTableProps> = ({
               }}
               className="w-full text-xs bg-white border border-slate-200 rounded-md p-1.5 text-slate-800"
             >
-              <option value="all">הכל (חיוב וזיכוי)</option>
-              <option value="expense">הוצאות (חיוב) בלבד</option>
-              <option value="income">הכנסות (זיכוי) בלבד</option>
+              <option value="all">הכל (הכנסות, הוצאות והשקעות)</option>
+              <option value="expense">הוצאות שוטפות בלבד</option>
+              <option value="investment">השקעות וחיסכון (אקסלנס)</option>
+              <option value="income">הכנסות בלבד</option>
             </select>
           </div>
 
@@ -363,9 +367,14 @@ export const TransactionsTable: React.FC<TransactionsTableProps> = ({
                             className={`px-2 py-0.5 rounded text-[11px] font-medium ${
                               isUnclassified
                                 ? 'bg-amber-100 text-amber-800 border border-amber-300 font-bold'
+                                : tx.category === 'השקעות'
+                                ? 'bg-purple-100 text-purple-800 border border-purple-200 font-bold'
+                                : isIncome
+                                ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
                                 : 'bg-slate-100 text-slate-800'
                             }`}
                           >
+                            {tx.category === 'השקעות' ? '💼 ' : ''}
                             {tx.category}
                           </span>
                           {tx.subCategory && (
@@ -388,7 +397,15 @@ export const TransactionsTable: React.FC<TransactionsTableProps> = ({
 
                     {/* Amount */}
                     <td className="p-3 text-left whitespace-nowrap">
-                      <span className={`font-bold font-mono text-sm ${isIncome ? 'text-emerald-600' : 'text-slate-900'}`}>
+                      <span
+                        className={`font-bold font-mono text-sm ${
+                          isIncome
+                            ? 'text-emerald-600'
+                            : tx.category === 'השקעות'
+                            ? 'text-purple-700'
+                            : 'text-rose-700'
+                        }`}
+                      >
                         {isIncome ? '+' : '-'}
                         {mask(formatCurrency(tx.amount))}
                       </span>

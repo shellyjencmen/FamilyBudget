@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { Transaction, FilterState, FilterOwner } from './types';
+import { Transaction, FilterState, FilterOwner, FilterDirection } from './types';
 import { parseCsvToTransactions, INITIAL_CSV_RAW } from './data/rawCsvData';
 import {
   filterTransactions,
@@ -20,22 +20,25 @@ import { SecurityGuideModal } from './components/SecurityGuideModal';
 import { DisplayCustomizerModal } from './components/DisplayCustomizerModal';
 import { Lock, KeyRound, Sparkles } from 'lucide-react';
 
-const STORAGE_KEY_TXS = 'sheli_avi_finance_txs_v1';
+const STORAGE_KEY_TXS = 'sheli_avi_finance_txs_v5';
 const STORAGE_KEY_PIN = 'sheli_avi_finance_pin';
 
 export default function App() {
   // 1. Data state
   const [transactions, setTransactions] = useState<Transaction[]>(() => {
+    const defaultData = parseCsvToTransactions(INITIAL_CSV_RAW);
     try {
       const cached = localStorage.getItem(STORAGE_KEY_TXS);
       if (cached) {
         const parsed = JSON.parse(cached);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        if (Array.isArray(parsed) && parsed.length >= defaultData.length) {
+          return parsed;
+        }
       }
     } catch (e) {
       console.error('Failed to load cached transactions', e);
     }
-    return parseCsvToTransactions(INITIAL_CSV_RAW);
+    return defaultData;
   });
 
   // 2. Navigation & UI state
@@ -59,6 +62,7 @@ export default function App() {
   const [showCategories, setShowCategories] = useState(true);
 
   // 6. Filtering state
+  const [categoryMode, setCategoryMode] = useState<'all_debits' | 'living_only' | 'investments_only'>('living_only');
   const [filters, setFilters] = useState<FilterState>({
     owner: 'all',
     selectedMonth: 'all',
@@ -120,13 +124,14 @@ export default function App() {
   }, [transactions, filters.owner]);
 
   const categorySummaries = useMemo(() => {
-    return calculateCategorySummaries(filteredTransactions);
-  }, [filteredTransactions]);
+    return calculateCategorySummaries(filteredTransactions, categoryMode);
+  }, [filteredTransactions, categoryMode]);
 
   // KPI Calculations
   const kpiData = useMemo(() => {
     let income = 0;
     let expense = 0;
+    let investments = 0;
     let fixed = 0;
     let variable = 0;
     let shelly = 0;
@@ -137,6 +142,13 @@ export default function App() {
     filteredTransactions.forEach((tx) => {
       if (tx.direction === 'זיכוי') {
         income += tx.amount;
+      } else if (tx.category === 'השקעות') {
+        investments += tx.amount;
+        if (tx.isFixed) fixed += tx.amount;
+        else variable += tx.amount;
+
+        if (tx.accountOwner.includes('שלי')) shelly += tx.amount;
+        else if (tx.accountOwner.includes('אבי')) avi += tx.amount;
       } else {
         expense += tx.amount;
         if (tx.isFixed) fixed += tx.amount;
@@ -152,10 +164,15 @@ export default function App() {
       }
     });
 
+    const totalOutgoing = expense + investments;
+
     return {
       income,
       expense,
-      net: income - expense,
+      investments,
+      totalOutgoing,
+      net: income - totalOutgoing,
+      netBeforeInvestments: income - expense,
       fixed,
       variable,
       shelly,
@@ -258,12 +275,74 @@ export default function App() {
         {/* OVERVIEW TAB */}
         {activeTab === 'overview' && (
           <div className="space-y-6">
+            {/* Quick Period & Methodology Filter Bar */}
+            <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+              <div className="flex flex-wrap items-center gap-3">
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-bold text-slate-700">סינון תקופה:</span>
+                  <select
+                    value={filters.selectedMonth}
+                    onChange={(e) => setFilters((prev) => ({ ...prev, selectedMonth: e.target.value }))}
+                    className="text-xs font-semibold bg-slate-50 border border-slate-300 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  >
+                    <option value="all">📅 כל השנה (מצטבר {availableMonths.length} חודשים)</option>
+                    {availableMonths.map((m) => (
+                      <option key={m} value={m}>
+                        חודש {m}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-bold text-slate-700">שיוך:</span>
+                  <select
+                    value={filters.owner}
+                    onChange={(e) => setFilters((prev) => ({ ...prev, owner: e.target.value as FilterOwner }))}
+                    className="text-xs font-semibold bg-slate-50 border border-slate-300 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  >
+                    <option value="all">👥 כל החשבונות והכרטיסים</option>
+                    <option value="shelly">👩 שלי (אשראי 3479, 8564)</option>
+                    <option value="avi">👨 אבי (אשראי 0732)</option>
+                    <option value="joint">🏦 עו״ש משותף והוראות קבע</option>
+                  </select>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-bold text-slate-700">סוג תזרים:</span>
+                  <select
+                    value={filters.direction}
+                    onChange={(e) => setFilters((prev) => ({ ...prev, direction: e.target.value as FilterDirection }))}
+                    className="text-xs font-semibold bg-slate-50 border border-slate-300 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  >
+                    <option value="all">📊 הכל (הכנסות + הוצאות + השקעות)</option>
+                    <option value="expense">🛍️ הוצאות שוטפות בלבד (אשראי/עו״ש)</option>
+                    <option value="investment">💼 השקעות וחיסכון בלבד (אקסלנס)</option>
+                    <option value="income">💰 הכנסות בלבד</option>
+                  </select>
+                </div>
+              </div>
+
+              {/* Data Transparency & Methodology Button */}
+              <div className="flex items-center gap-2 text-xs">
+                <button
+                  onClick={() => setIsSecurityModalOpen(true)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 rounded-lg font-medium transition-colors"
+                >
+                  <Sparkles className="w-3.5 h-3.5" />
+                  לפי מה מחושבות ההוצאות? (מתודולוגיה ושקיפות)
+                </button>
+              </div>
+            </div>
+
             {/* KPI Summary Cards */}
             {showKpis && (
               <KpiCards
                 totalIncome={kpiData.income}
-                totalExpense={kpiData.expense}
+                livingExpense={kpiData.expense}
+                totalInvestments={kpiData.investments}
+                totalExpense={kpiData.totalOutgoing}
                 netBalance={kpiData.net}
+                netBeforeInvestments={kpiData.netBeforeInvestments}
                 fixedExpense={kpiData.fixed}
                 variableExpense={kpiData.variable}
                 shellyExpense={kpiData.shelly}
@@ -295,6 +374,8 @@ export default function App() {
                     isPrivacyMode={isPrivacyMode}
                     selectedCategory={filters.category}
                     onSelectCategory={(cat) => setFilters((prev) => ({ ...prev, category: cat }))}
+                    categoryMode={categoryMode}
+                    setCategoryMode={setCategoryMode}
                   />
                 </div>
               )}

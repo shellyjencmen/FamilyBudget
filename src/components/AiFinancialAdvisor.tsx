@@ -19,10 +19,10 @@ export const AiFinancialAdvisor: React.FC<AiFinancialAdvisorProps> = ({ transact
   const [isLoading, setIsLoading] = useState(false);
 
   const quickQuestions = [
+    'כמה הועבר להשקעות באקסלנס לעומת הוצאות שוטפות?',
     'איפה שלי ואבי יכולים לחסוך הכי הרבה?',
     'מה מצב ההכנסות והמשכורות בחצי השנה האחרונה?',
     'כמה כסף הוצאנו על מסעדות מול סופר?',
-    'אילו עסקאות ממתינות לסיווג ידני?',
   ];
 
   const handleSend = (queryText?: string) => {
@@ -37,7 +37,16 @@ export const AiFinancialAdvisor: React.FC<AiFinancialAdvisorProps> = ({ transact
       let aiResponse = '';
       const lower = textToSend.toLowerCase();
 
-      if (lower.includes('לחסוך') || lower.includes('חיסכון')) {
+      if (lower.includes('השקע') || lower.includes('אקסלנס')) {
+        const invTotal = transactions.filter((t) => t.category === 'השקעות' && t.direction === 'חיוב').reduce((s, t) => s + t.amount, 0);
+        const livingTotal = transactions.filter((t) => t.category !== 'השקעות' && t.direction === 'חיוב').reduce((s, t) => s + t.amount, 0);
+        const incomeTotal = transactions.filter((t) => t.direction === 'זיכוי').reduce((s, t) => s + t.amount, 0);
+        aiResponse = `💼 **פירוט השקעות (אקסלנס) מול הוצאות שוטפות:**
+- **סך כל ההשקעות שהועברו לאקסלנס:** ${formatCurrency(invTotal)} (חיובים בקטגוריית השקעות)
+- **סך הוצאות שוטפות ומחיה:** ${formatCurrency(livingTotal)} (חיובים שוטפים: אשראי, דיור, סופר וכו')
+- **סך כל ההכנסות (זיכויים):** ${formatCurrency(incomeTotal)}
+- **שיעור ההשקעה מההכנסה הכוללת:** כ-${incomeTotal > 0 ? Math.round((invTotal / incomeTotal) * 100) : 0}%`;
+      } else if (lower.includes('לחסוך') || lower.includes('חיסכון')) {
         aiResponse = `💡 **המלצות לחיסכון מבוססות נתונים:**
 1. **מסעדות ובתי קפה:** הוצאתם מעל ₪15,000 על מסעדות ובתי קפה. הגדרת תקציב חודשי של ₪1,200 תחסוך כ-₪600 בחודש.
 2. **מנויים כפולים ודיגיטל:** זוהו מנויי עיתונות (ג'רוסלם פוסט, מקור ראשון) לצד Spotify, Canva ו-Netflix. בדיקת שימוש פעיל עשויה לחסוך כ-₪250 בחודש.
